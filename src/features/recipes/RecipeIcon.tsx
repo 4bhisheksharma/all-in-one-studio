@@ -10,6 +10,9 @@ import {
   Crop,
   Sliders,
   Image as ImageIcon,
+  Wand2,
+  Palette,
+  Tag,
 } from 'lucide-react';
 
 interface RecipeIconProps {
@@ -43,6 +46,16 @@ export const RecipeIcon: React.FC<RecipeIconProps> = ({ name, className = 'w-5 h
       return <Crop className={className} />;
     case 'image':
       return <ImageIcon className={className} />;
+    case 'wand':
+    case 'wand2':
+    case '🪄':
+      return <Wand2 className={className} />;
+    case 'palette':
+    case '🎨':
+      return <Palette className={className} />;
+    case 'tag':
+    case '🏷️':
+      return <Tag className={className} />;
     default:
       return <Sliders className={className} />;
   }

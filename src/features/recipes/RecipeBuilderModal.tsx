@@ -190,7 +190,9 @@ export const RecipeBuilderModal: React.FC<RecipeBuilderModalProps> = ({
         {/* Header */}
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-zinc-950">
           <div className="flex items-center gap-2.5">
-            <span className="text-xl">{icon}</span>
+            <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
+              <RecipeIcon name={icon} className="w-4 h-4 text-zinc-700 dark:text-zinc-200" />
+            </div>
             <div>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 {recipe ? 'Edit Smart Recipe' : 'Create New Image Recipe'}

@@ -8,7 +8,9 @@ export interface ImageMeta {
  * Extracts natural image dimensions and renders a lightweight max 240px thumbnail blob.
  */
 export async function generateThumbnail(blob: Blob, maxDim = 240): Promise<ImageMeta> {
-  if (blob.type === 'application/pdf') {
+  const safeBlob = blob instanceof Blob ? blob : new Blob([blob as unknown as BlobPart], { type: (blob as unknown as { type?: string })?.type || 'image/png' });
+
+  if (safeBlob.type === 'application/pdf') {
     const canvas = document.createElement('canvas');
     canvas.width = 160;
     canvas.height = 200;
@@ -29,7 +31,7 @@ export async function generateThumbnail(blob: Blob, maxDim = 240): Promise<Image
   }
 
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(safeBlob);
     const img = new Image();
 
     img.onload = () => {

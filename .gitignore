@@ -23,3 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 plan
+
+# Tests & Coverage
+tests/
+__tests__/
+*.test.*
+*.spec.*
+coverage

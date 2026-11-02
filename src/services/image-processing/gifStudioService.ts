@@ -91,7 +91,7 @@ export const gifStudioService = {
       encoder.writeFrame(index, targetWidth, targetHeight, {
         palette,
         delay: frameDelay,
-        repeat: options.loop,
+        repeat: options.loop === 1 ? -1 : (options.loop ?? 0),
       });
 
       if (onProgress) {

@@ -11,6 +11,8 @@ declare module 'gifenc' {
     transparent?: boolean;
     transparentIndex?: number;
     dispose?: number;
+    colorDepth?: number;
+    first?: boolean;
   }
 
   export interface GIFEncoderInstance {

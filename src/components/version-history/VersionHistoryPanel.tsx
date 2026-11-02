@@ -48,6 +48,8 @@ export const VersionHistoryPanel: React.FC<VersionHistoryPanelProps> = ({
         // Default comparison version: root original or first version
         const other = records.find((r) => r.id !== active.id) || records[0];
         setSelectedVersionB(other);
+      } else {
+        setSelectedVersionB(null);
       }
     } catch {
       toast.error('Failed to load version history');
@@ -94,6 +96,7 @@ export const VersionHistoryPanel: React.FC<VersionHistoryPanelProps> = ({
   const handleSliderMove = (clientX: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
     const percent = Math.round((x / rect.width) * 100);
     setSliderPosition(percent);

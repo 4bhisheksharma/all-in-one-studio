@@ -169,7 +169,8 @@ export const splitterService = {
 
       const dataUrl = canvas.toDataURL(format, quality);
       const paddedIndex = String(bound.index).padStart(2, '0');
-      const filename = `${cleanBaseName}_${bound.label.toLowerCase().replace(/\s+/g, '_')}_${paddedIndex}${ext}`;
+      const typePrefix = bound.label.toLowerCase().split(' ')[0];
+      const filename = `${cleanBaseName}_${typePrefix}_${paddedIndex}${ext}`;
 
       results.push({
         id: crypto.randomUUID(),

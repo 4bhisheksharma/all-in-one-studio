@@ -276,7 +276,7 @@ export const assetService = {
     blob: Blob,
     variantType: VariantType,
     meta: Record<string, unknown> = {},
-    projectId: string | null = null,
+    projectId?: string | null,
     customFilename?: string,
     operationNote?: string,
     toolId?: string
@@ -325,6 +325,11 @@ export const assetService = {
       }
     }
 
+    const resolvedProjectId = projectId !== undefined && projectId !== null
+      ? projectId
+      : (parent ? parent.projectId : null);
+    const resolvedFolderId = resolvedProjectId === parent?.projectId ? parent.folderId : null;
+
     const asset: ImageAsset = {
       id,
       filename,
@@ -335,8 +340,8 @@ export const assetService = {
       height,
       createdAt: now,
       updatedAt: now,
-      projectId: projectId !== undefined ? projectId : (parent ? parent.projectId : null),
-      folderId: parent ? parent.folderId : null,
+      projectId: resolvedProjectId,
+      folderId: resolvedFolderId,
       tags: parent ? Array.from(new Set([...parent.tags, variantType])) : [variantType],
       isFavorite: false,
       isTrash: false,
@@ -399,10 +404,12 @@ export const assetService = {
       throw new Error('Asset binary data not found');
     }
 
+    const safeBlob = blob instanceof Blob ? blob : new Blob([blob as unknown as BlobPart], { type: (blob as unknown as { type?: string })?.type || target.mimeType });
+
     const note = `Restored from v${target.version ?? 1} (${target.filename})`;
     return this.saveProcessedImage(
       targetVersionId,
-      blob,
+      safeBlob,
       target.variantType || 'other',
       { restoredFromVersion: target.version ?? 1, restoredFromId: targetVersionId },
       target.projectId,

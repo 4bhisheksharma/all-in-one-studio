@@ -67,9 +67,8 @@ export const renamerService = {
     rules: RenameRule
   ): RenamePreviewItem[] {
     const previews: RenamePreviewItem[] = [];
-    const usedNames = new Set<string>();
-
     const todayStr = new Date().toISOString().slice(0, 10);
+    const hasExtToken = (rules.pattern || '').includes('{ext}');
 
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
@@ -123,9 +122,7 @@ export const renamerService = {
       // 5. Case Transformation
       computed = toCase(computed, rules.caseTransform);
 
-      const finalName = `${computed}${rawExt}`;
-      const isDuplicate = usedNames.has(finalName.toLowerCase());
-      usedNames.add(finalName.toLowerCase());
+      const finalName = hasExtToken ? computed : `${computed}${rawExt}`;
 
       previews.push({
         id: item.id,
@@ -134,9 +131,19 @@ export const renamerService = {
         extension: rawExt,
         width: item.width,
         height: item.height,
-        isDuplicate,
+        isDuplicate: false,
         changed: finalName !== item.filename,
       });
+    }
+
+    // Two-pass duplicate detection so all colliding items are marked
+    const nameCounts = new Map<string, number>();
+    for (const p of previews) {
+      const lower = p.newName.toLowerCase();
+      nameCounts.set(lower, (nameCounts.get(lower) || 0) + 1);
+    }
+    for (const p of previews) {
+      p.isDuplicate = (nameCounts.get(p.newName.toLowerCase()) || 0) > 1;
     }
 
     return previews;
