@@ -22,6 +22,239 @@ import { toast } from 'sonner';
 type AspectPreset = 'free' | '1:1' | '16:9' | '4:3' | '3:2' | '9:16' | '5:4';
 type DragHandle = 'nw' | 'ne' | 'se' | 'sw' | 'n' | 's' | 'e' | 'w' | 'move';
 
+interface CropperPreviewProps {
+  selectedAsset: ImageAsset;
+  blob: Blob;
+  aspect: AspectPreset;
+  rotation: number;
+  flipH: boolean;
+  flipV: boolean;
+  zoom: number;
+  setZoom: React.Dispatch<React.SetStateAction<number>>;
+  crop: { x: number; y: number; w: number; h: number };
+  imageRef: React.RefObject<HTMLImageElement | null>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  cropBoxRef: React.RefObject<HTMLDivElement | null>;
+  handlePointerDownHandle: (
+    e: React.MouseEvent | React.PointerEvent,
+    handle: DragHandle
+  ) => void;
+}
+
+const CropperPreview: React.FC<CropperPreviewProps> = ({
+  selectedAsset,
+  blob,
+  aspect,
+  rotation,
+  flipH,
+  flipV,
+  zoom,
+  setZoom,
+  crop,
+  imageRef,
+  containerRef,
+  cropBoxRef,
+  handlePointerDownHandle,
+}) => {
+  const [blobUrl, setBlobUrl] = useState<string>('');
+
+  useEffect(() => {
+    const url = URL.createObjectURL(blob);
+    setBlobUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [blob, selectedAsset.id]);
+
+  const isSideways = Math.abs(rotation % 180) === 90;
+  const currentNaturalW = isSideways ? selectedAsset.height : selectedAsset.width;
+  const currentNaturalH = isSideways ? selectedAsset.width : selectedAsset.height;
+
+  const cropPixelW = Math.round(crop.w * currentNaturalW);
+  const cropPixelH = Math.round(crop.h * currentNaturalH);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-full flex flex-col justify-between items-center relative select-none overflow-hidden"
+    >
+      {/* Viewport Top Bar */}
+      <div className="w-full flex items-center justify-between px-4 py-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 z-20 text-xs">
+        <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+          <Crop className="w-3.5 h-3.5 text-zinc-500" />
+          <span>
+            Crop Area: <strong className="font-mono text-zinc-900 dark:text-zinc-100 font-semibold">{cropPixelW} × {cropPixelH} px</strong>
+          </span>
+          <span>•</span>
+          <span className="uppercase text-zinc-700 dark:text-zinc-300 font-medium">{aspect}</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(40, z - 20))}
+            className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+            title="Zoom Out"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <span className="font-mono text-[11px] text-zinc-400 min-w-10 text-center">
+            {zoom}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(250, z + 20))}
+            className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+            title="Zoom In"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(100)}
+            className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+            title="Reset Zoom"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Interactive Image & Crop Area */}
+      <div className="flex-1 w-full flex items-center justify-center p-4 sm:p-6 overflow-auto relative">
+        <div
+          className="relative inline-block transition-transform duration-75"
+          style={{
+            transform: `scale(${zoom / 100}) rotate(${rotation}deg) scaleX(${flipH ? -1 : 1}) scaleY(${flipV ? -1 : 1})`,
+            transformOrigin: 'center center',
+          }}
+        >
+          {/* Target Image */}
+          <img
+            ref={imageRef}
+            src={blobUrl}
+            alt="Crop Target"
+            className="max-h-[640px] max-w-full object-contain block rounded shadow-2xl pointer-events-none"
+          />
+
+          {/* Interactive Crop Boundary Box */}
+          <div
+            ref={cropBoxRef}
+            className="absolute border border-white z-10"
+            style={{
+              left: `${crop.x * 100}%`,
+              top: `${crop.y * 100}%`,
+              width: `${crop.w * 100}%`,
+              height: `${crop.h * 100}%`,
+              boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.6)',
+            }}
+          >
+            {/* Center Reposition Grab Area */}
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'move')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'move')}
+              className="absolute inset-2 cursor-move z-10 touch-none"
+              title="Drag to reposition crop area"
+            />
+
+            {/* Rule of Thirds Grid Guidelines */}
+            <div className="w-full h-full grid grid-cols-3 grid-rows-3 pointer-events-none opacity-40">
+              <div className="border-r border-b border-white" />
+              <div className="border-r border-b border-white" />
+              <div className="border-b border-white" />
+              <div className="border-r border-b border-white" />
+              <div className="border-r border-b border-white" />
+              <div className="border-b border-white" />
+              <div className="border-r border-b border-white" />
+              <div className="border-r border-b border-white" />
+              <div />
+            </div>
+
+            {/* Top Edge Sliding Zone */}
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'n')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'n')}
+              className="absolute -top-3 left-3 right-3 h-6 cursor-ns-resize z-20 flex items-center justify-center group touch-none"
+              title="Drag top edge"
+            >
+              <div className="w-8 h-1 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
+            </div>
+
+            {/* Bottom Edge Sliding Zone */}
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 's')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 's')}
+              className="absolute -bottom-3 left-3 right-3 h-6 cursor-ns-resize z-20 flex items-center justify-center group touch-none"
+              title="Drag bottom edge"
+            >
+              <div className="w-8 h-1 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
+            </div>
+
+            {/* Left Edge Sliding Zone */}
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'w')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'w')}
+              className="absolute -left-3 top-3 bottom-3 w-6 cursor-ew-resize z-20 flex items-center justify-center group touch-none"
+              title="Drag left edge"
+            >
+              <div className="w-1 h-8 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
+            </div>
+
+            {/* Right Edge Sliding Zone */}
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'e')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'e')}
+              className="absolute -right-3 top-3 bottom-3 w-6 cursor-ew-resize z-20 flex items-center justify-center group touch-none"
+              title="Drag right edge"
+            >
+              <div className="w-1 h-8 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
+            </div>
+
+            {/* 4 Corner Handles */}
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'nw')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'nw')}
+              className="absolute -top-3 -left-3 w-6 h-6 flex items-center justify-center cursor-nwse-resize z-30 touch-none"
+              title="Resize top-left"
+            >
+              <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
+            </div>
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'ne')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'ne')}
+              className="absolute -top-3 -right-3 w-6 h-6 flex items-center justify-center cursor-nesw-resize z-30 touch-none"
+              title="Resize top-right"
+            >
+              <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
+            </div>
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'se')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'se')}
+              className="absolute -bottom-3 -right-3 w-6 h-6 flex items-center justify-center cursor-nwse-resize z-30 touch-none"
+              title="Resize bottom-right"
+            >
+              <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
+            </div>
+            <div
+              onPointerDown={(e) => handlePointerDownHandle(e, 'sw')}
+              onMouseDown={(e) => handlePointerDownHandle(e, 'sw')}
+              className="absolute -bottom-3 -left-3 w-6 h-6 flex items-center justify-center cursor-nesw-resize z-30 touch-none"
+              title="Resize bottom-left"
+            >
+              <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Tip Bar */}
+      <div className="py-1.5 px-3 rounded-full bg-black/80 backdrop-blur-md border border-zinc-800 text-[11px] text-zinc-400 mb-2">
+        Drag edge bars to slide sides. Drag corners to scale. Drag inside box to reposition.
+      </div>
+    </div>
+  );
+};
+
 export const CropperPage: React.FC = () => {
   const [aspect, setAspect] = useState<AspectPreset>('free');
   const [rotation, setRotation] = useState<number>(0);
@@ -35,9 +268,6 @@ export const CropperPage: React.FC = () => {
     w: 0.8,
     h: 0.8,
   });
-
-  // Memoized stable object URL for the image
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
 
   // Active dragging state
   const [isDragging, setIsDragging] = useState(false);
@@ -59,13 +289,24 @@ export const CropperPage: React.FC = () => {
   const cropBoxRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleAssetLoaded = (asset: ImageAsset | null) => {
-    if (asset) {
-      setRotation(0);
-      setFlipH(false);
-      setFlipV(false);
-      setCrop({ x: 0.05, y: 0.05, w: 0.9, h: 0.9 });
-    }
+  const handleAssetLoaded = (_asset: ImageAsset | null) => {
+    setResult(null);
+    setRotation(0);
+    setFlipH(false);
+    setFlipV(false);
+    setAspect('free');
+    setZoom(100);
+    setCrop({ x: 0.05, y: 0.05, w: 0.9, h: 0.9 });
+  };
+
+  const handleClear = () => {
+    setResult(null);
+    setRotation(0);
+    setFlipH(false);
+    setFlipV(false);
+    setAspect('free');
+    setZoom(100);
+    setCrop({ x: 0.05, y: 0.05, w: 0.9, h: 0.9 });
   };
 
   const handleReset = () => {
@@ -243,14 +484,6 @@ export const CropperPage: React.FC = () => {
     }
   };
 
-  // Manage stable object URL for the image
-  useEffect(() => {
-    return () => {
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
-      }
-    };
-  }, [blobUrl]);
 
   return (
     <ToolLayout
@@ -258,202 +491,25 @@ export const CropperPage: React.FC = () => {
       description="Interactive freeform or locked aspect ratio cropping, rotation, and flipping with live handles."
       icon={Crop}
       onAssetChange={handleAssetLoaded}
-      onClear={() => setResult(null)}
+      onClear={handleClear}
       previewContent={(selectedAsset, blob) => {
         if (!selectedAsset || !blob) return null;
-
-        // Keep stable blob URL
-        if (!blobUrl) {
-          const url = URL.createObjectURL(blob);
-          setBlobUrl(url);
-        }
-
-        const isSideways = Math.abs(rotation % 180) === 90;
-        const currentNaturalW = isSideways ? selectedAsset.height : selectedAsset.width;
-        const currentNaturalH = isSideways ? selectedAsset.width : selectedAsset.height;
-
-        const cropPixelW = Math.round(crop.w * currentNaturalW);
-        const cropPixelH = Math.round(crop.h * currentNaturalH);
-
         return (
-          <div
-            ref={containerRef}
-            className="w-full h-full flex flex-col justify-between items-center relative select-none overflow-hidden"
-          >
-            {/* Viewport Top Bar */}
-            <div className="w-full flex items-center justify-between px-4 py-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 z-20 text-xs">
-              <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-                <Crop className="w-3.5 h-3.5 text-zinc-500" />
-                <span>
-                  Crop Area: <strong className="font-mono text-zinc-900 dark:text-zinc-100 font-semibold">{cropPixelW} × {cropPixelH} px</strong>
-                </span>
-                <span>•</span>
-                <span className="uppercase text-zinc-700 dark:text-zinc-300 font-medium">{aspect}</span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.max(40, z - 20))}
-                  className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
-                  title="Zoom Out"
-                >
-                  <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-                <span className="font-mono text-[11px] text-zinc-400 min-w-10 text-center">
-                  {zoom}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.min(250, z + 20))}
-                  className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
-                  title="Zoom In"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setZoom(100)}
-                  className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
-                  title="Reset Zoom"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Interactive Image & Crop Area */}
-            <div className="flex-1 w-full flex items-center justify-center p-4 sm:p-6 overflow-auto relative">
-              <div
-                className="relative inline-block transition-transform duration-75"
-                style={{
-                  transform: `scale(${zoom / 100}) rotate(${rotation}deg) scaleX(${flipH ? -1 : 1}) scaleY(${flipV ? -1 : 1})`,
-                  transformOrigin: 'center center',
-                }}
-              >
-                {/* Target Image */}
-                <img
-                  ref={imageRef}
-                  src={blobUrl || URL.createObjectURL(blob)}
-                  alt="Crop Target"
-                  className="max-h-[640px] max-w-full object-contain block rounded shadow-2xl pointer-events-none"
-                />
-
-                {/* Interactive Crop Boundary Box */}
-                <div
-                  ref={cropBoxRef}
-                  className="absolute border border-white z-10"
-                  style={{
-                    left: `${crop.x * 100}%`,
-                    top: `${crop.y * 100}%`,
-                    width: `${crop.w * 100}%`,
-                    height: `${crop.h * 100}%`,
-                    boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.6)',
-                  }}
-                >
-                  {/* Center Reposition Grab Area */}
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'move')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'move')}
-                    className="absolute inset-2 cursor-move z-10 touch-none"
-                    title="Drag to reposition crop area"
-                  />
-
-                  {/* Rule of Thirds Grid Guidelines */}
-                  <div className="w-full h-full grid grid-cols-3 grid-rows-3 pointer-events-none opacity-40">
-                    <div className="border-r border-b border-white" />
-                    <div className="border-r border-b border-white" />
-                    <div className="border-b border-white" />
-                    <div className="border-r border-b border-white" />
-                    <div className="border-r border-b border-white" />
-                    <div className="border-b border-white" />
-                    <div className="border-r border-white" />
-                    <div className="border-r border-white" />
-                    <div />
-                  </div>
-
-                  {/* Top Edge Sliding Zone */}
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'n')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'n')}
-                    className="absolute -top-3 left-3 right-3 h-6 cursor-ns-resize z-20 flex items-center justify-center group touch-none"
-                    title="Drag top edge"
-                  >
-                    <div className="w-8 h-1 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
-                  </div>
-
-                  {/* Bottom Edge Sliding Zone */}
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 's')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 's')}
-                    className="absolute -bottom-3 left-3 right-3 h-6 cursor-ns-resize z-20 flex items-center justify-center group touch-none"
-                    title="Drag bottom edge"
-                  >
-                    <div className="w-8 h-1 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
-                  </div>
-
-                  {/* Left Edge Sliding Zone */}
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'w')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'w')}
-                    className="absolute -left-3 top-3 bottom-3 w-6 cursor-ew-resize z-20 flex items-center justify-center group touch-none"
-                    title="Drag left edge"
-                  >
-                    <div className="w-1 h-8 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
-                  </div>
-
-                  {/* Right Edge Sliding Zone */}
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'e')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'e')}
-                    className="absolute -right-3 top-3 bottom-3 w-6 cursor-ew-resize z-20 flex items-center justify-center group touch-none"
-                    title="Drag right edge"
-                  >
-                    <div className="w-1 h-8 bg-white rounded-full shadow-xs group-hover:scale-110 transition-transform" />
-                  </div>
-
-                  {/* 4 Corner Handles */}
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'nw')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'nw')}
-                    className="absolute -top-3 -left-3 w-6 h-6 flex items-center justify-center cursor-nwse-resize z-30 touch-none"
-                    title="Resize top-left"
-                  >
-                    <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
-                  </div>
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'ne')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'ne')}
-                    className="absolute -top-3 -right-3 w-6 h-6 flex items-center justify-center cursor-nesw-resize z-30 touch-none"
-                    title="Resize top-right"
-                  >
-                    <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
-                  </div>
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'se')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'se')}
-                    className="absolute -bottom-3 -right-3 w-6 h-6 flex items-center justify-center cursor-nwse-resize z-30 touch-none"
-                    title="Resize bottom-right"
-                  >
-                    <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
-                  </div>
-                  <div
-                    onPointerDown={(e) => handlePointerDownHandle(e, 'sw')}
-                    onMouseDown={(e) => handlePointerDownHandle(e, 'sw')}
-                    className="absolute -bottom-3 -left-3 w-6 h-6 flex items-center justify-center cursor-nesw-resize z-30 touch-none"
-                    title="Resize bottom-left"
-                  >
-                    <div className="w-3.5 h-3.5 bg-white border border-black/40 rounded-xs shadow-xs" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Tip Bar */}
-            <div className="py-1.5 px-3 rounded-full bg-black/80 backdrop-blur-md border border-zinc-800 text-[11px] text-zinc-400 mb-2">
-              Drag edge bars to slide sides. Drag corners to scale. Drag inside box to reposition.
-            </div>
-          </div>
+          <CropperPreview
+            selectedAsset={selectedAsset}
+            blob={blob}
+            aspect={aspect}
+            rotation={rotation}
+            flipH={flipH}
+            flipV={flipV}
+            zoom={zoom}
+            setZoom={setZoom}
+            crop={crop}
+            imageRef={imageRef}
+            containerRef={containerRef}
+            cropBoxRef={cropBoxRef}
+            handlePointerDownHandle={handlePointerDownHandle}
+          />
         );
       }}
     >

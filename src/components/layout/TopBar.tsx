@@ -28,6 +28,7 @@ const ROUTE_LABELS: Record<string, string> = {
   'pixel-ascii': 'Pixel Art & ASCII Studio',
   'ocr': 'OCR & Document Scanner',
   'gif-studio': 'Animated GIF Studio',
+  'date-converter': 'BS ↔ AD Date Converter',
   'utilities': 'Utilities Suite',
   'settings': 'Settings',
 };

@@ -19,6 +19,7 @@ import {
   Terminal,
   Scan,
   Film,
+  Calendar,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useUIStore } from '@/stores/uiStore';
@@ -55,6 +56,7 @@ export const DashboardPage: React.FC = () => {
     { title: 'Pixel & ASCII Studio', desc: '8-bit retro console palettes & monospace terminal text', to: '/tools/pixel-ascii', icon: Terminal },
     { title: 'OCR Text Scanner', desc: 'Extract text locally & clean up documents without servers', to: '/tools/ocr', icon: Scan },
     { title: 'GIF Studio', desc: 'Create animated GIFs & decompose frames with ZIP export', to: '/tools/gif-studio', icon: Film },
+    { title: 'BS ↔ AD Date Converter', desc: 'Convert Bikram Sambat to English dates, age calculator & Patro', to: '/tools/date-converter', icon: Calendar },
     { title: 'Resizer', desc: 'Precise dimensions & social presets', to: '/tools/resize', icon: Maximize2 },
     { title: 'Face & Blur', desc: 'Auto-detect faces & blur sensitive regions', to: '/tools/face-blur', icon: EyeOff },
   ];

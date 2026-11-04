@@ -33,6 +33,7 @@ import {
   Terminal,
   Scan,
   Film,
+  Calendar,
 } from 'lucide-react';
 import { useUIStore } from '@/stores/uiStore';
 import { cn, formatBytes } from '@/utils/cn';
@@ -215,6 +216,7 @@ export const Sidebar: React.FC<{ isMobile?: boolean }> = ({ isMobile }) => {
               <NavItem to="/tools/pixel-ascii" icon={Terminal} label="Pixel & ASCII Studio" collapsed={collapsed} onClick={handleLinkClick} />
               <NavItem to="/tools/ocr" icon={Scan} label="OCR Text Scanner" collapsed={collapsed} onClick={handleLinkClick} />
               <NavItem to="/tools/gif-studio" icon={Film} label="GIF Studio" collapsed={collapsed} onClick={handleLinkClick} />
+              <NavItem to="/tools/date-converter" icon={Calendar} label="Date Converter" collapsed={collapsed} onClick={handleLinkClick} />
               <NavItem to="/tools/utilities" icon={Sliders} label="Utilities Suite" collapsed={collapsed} onClick={handleLinkClick} />
             </div>
           )}
