@@ -16,6 +16,8 @@ export interface ProcessedOutput {
   height: number;
 }
 
+export type ResizeFitMode = 'contain' | 'cover' | 'stretch' | 'canvas';
+
 export const canvasProcessor = {
   /**
    * Loads a Blob into an HTMLImageElement asynchronously.
@@ -80,14 +82,16 @@ export const canvasProcessor = {
   },
 
   /**
-   * Resizes an image to specified width and height.
+   * Resizes an image to specified width and height with fit mode.
    */
   async resizeImage(
     blob: Blob,
     targetWidth: number,
     targetHeight: number,
     format = 'image/png',
-    quality = 0.92
+    quality = 0.92,
+    fit: ResizeFitMode = 'contain',
+    backgroundColor = 'transparent'
   ): Promise<ProcessedOutput> {
     const img = await this.loadImage(blob);
 
@@ -97,14 +101,54 @@ export const canvasProcessor = {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('2D Canvas unavailable');
 
-    if (format === 'image/jpeg') {
-      ctx.fillStyle = '#ffffff';
+    if (format === 'image/jpeg' || (backgroundColor && backgroundColor !== 'transparent')) {
+      ctx.fillStyle = backgroundColor && backgroundColor !== 'transparent' ? backgroundColor : '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const imgAspect = img.width / img.height;
+    const targetAspect = canvas.width / canvas.height;
+
+    let drawW = canvas.width;
+    let drawH = canvas.height;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (fit === 'contain') {
+      if (imgAspect > targetAspect) {
+        drawW = canvas.width;
+        drawH = Math.round(canvas.width / imgAspect);
+        offsetY = Math.round((canvas.height - drawH) / 2);
+      } else {
+        drawH = canvas.height;
+        drawW = Math.round(canvas.height * imgAspect);
+        offsetX = Math.round((canvas.width - drawW) / 2);
+      }
+    } else if (fit === 'cover') {
+      if (imgAspect > targetAspect) {
+        drawH = canvas.height;
+        drawW = Math.round(canvas.height * imgAspect);
+        offsetX = Math.round((canvas.width - drawW) / 2);
+      } else {
+        drawW = canvas.width;
+        drawH = Math.round(canvas.width / imgAspect);
+        offsetY = Math.round((canvas.height - drawH) / 2);
+      }
+    } else if (fit === 'canvas') {
+      drawW = img.width;
+      drawH = img.height;
+      offsetX = Math.round((canvas.width - img.width) / 2);
+      offsetY = Math.round((canvas.height - img.height) / 2);
+    } else {
+      // 'stretch'
+      drawW = canvas.width;
+      drawH = canvas.height;
+    }
+
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 
     return new Promise((resolve, reject) => {
       canvas.toBlob(
