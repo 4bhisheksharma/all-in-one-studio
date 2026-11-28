@@ -18,6 +18,7 @@ import {
   Star,
   ChevronRight,
   Smartphone,
+  FileType,
 } from 'lucide-react';
 
 export const BottomNav: React.FC = () => {
@@ -39,6 +40,7 @@ export const BottomNav: React.FC = () => {
     { title: 'Remove BG', to: '/tools/background-remove', icon: Sparkles },
     { title: 'Face & Blur', to: '/tools/face-blur', icon: EyeOff },
     { title: 'Converter', to: '/tools/convert', icon: RefreshCw },
+    { title: 'File Converter', to: '/tools/file-converter', icon: FileType },
     { title: 'Utilities Suite', to: '/tools/utilities', icon: Sliders },
     { title: 'Projects', to: '/projects', icon: FolderKanban },
     { title: 'Favorites', to: '/favorites', icon: Star },

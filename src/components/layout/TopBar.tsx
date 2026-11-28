@@ -22,6 +22,7 @@ const ROUTE_LABELS: Record<string, string> = {
   'background-remove': 'Remove Background',
   'face-blur': 'Face & Region Blur',
   'convert': 'Converter',
+  'file-converter': 'File & Document Converter',
   'splitter': 'Image Splitter & Slicer',
   'renamer': 'Bulk File Renamer',
   'mockups': 'Device Frame & Mockup Studio',

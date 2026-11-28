@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   RefreshCw,
   Play,
@@ -11,6 +12,8 @@ import {
   FileText,
   Sliders,
   Check,
+  FileType,
+  ArrowRight,
 } from 'lucide-react';
 import { ToolLayout } from '@/components/layout/ToolLayout';
 import { ProcessingResultPanel } from '@/components/common/ProcessingResultPanel';
@@ -204,6 +207,23 @@ export const ConverterPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Cross-link to Universal Document & File Converter */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-[#0e0e11] border border-zinc-200 dark:border-zinc-800 shadow-xs">
+        <div className="flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+          <FileType className="w-4 h-4 text-emerald-500 shrink-0" />
+          <span>
+            Need to convert <strong>PDF ↔ Word (.docx)</strong>, Excel, CSV, JSON, Markdown, or merge/split PDFs?
+          </span>
+        </div>
+        <Link
+          to="/tools/file-converter"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold transition-colors shrink-0 self-start sm:self-auto"
+        >
+          <span>Open File &amp; Doc Converter</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+
       {/* Mode Switcher Tabs */}
       <div className="flex items-center gap-1.5 p-1 rounded-xl bg-zinc-100 dark:bg-[#121217] border border-zinc-200 dark:border-zinc-800 max-w-sm">
         <button

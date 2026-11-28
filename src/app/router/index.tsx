@@ -30,6 +30,7 @@ import { PixelAsciiPage } from '@/features/pixel-ascii/PixelAsciiPage';
 import { OcrPage } from '@/features/ocr/OcrPage';
 import { GifStudioPage } from '@/features/gif-studio/GifStudioPage';
 import { DateConverterPage } from '@/features/date-converter/DateConverterPage';
+import { FileConverterPage } from '@/features/file-converter/FileConverterPage';
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +59,8 @@ export const router = createBrowserRouter([
       { path: 'tools/background-remove', element: <BackgroundRemoverPage /> },
       { path: 'tools/face-blur', element: <FaceBlurPage /> },
       { path: 'tools/convert', element: <ConverterPage /> },
+      { path: 'tools/file-converter', element: <FileConverterPage /> },
+      { path: 'file-converter', element: <FileConverterPage /> },
       { path: 'tools/splitter', element: <SplitterPage /> },
       { path: 'tools/split', element: <SplitterPage /> },
       { path: 'tools/renamer', element: <RenamerPage /> },

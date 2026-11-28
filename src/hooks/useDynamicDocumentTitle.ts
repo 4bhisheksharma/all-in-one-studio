@@ -22,6 +22,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/tools/background-remove': 'Background Remover - Imago Studio',
   '/tools/face-blur': 'Face & Region Blur - Imago Studio',
   '/tools/convert': 'Format Converter - Imago Studio',
+  '/tools/file-converter': 'File & Document Converter - Imago Studio',
+  '/file-converter': 'File & Document Converter - Imago Studio',
   '/tools/splitter': 'Image Splitter - Imago Studio',
   '/tools/split': 'Image Splitter - Imago Studio',
   '/tools/renamer': 'Bulk Renamer - Imago Studio',
