@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Smartphone,
   FileType,
+  ScanLine,
 } from 'lucide-react';
 
 export const BottomNav: React.FC = () => {
@@ -41,6 +42,7 @@ export const BottomNav: React.FC = () => {
     { title: 'Face & Blur', to: '/tools/face-blur', icon: EyeOff },
     { title: 'Converter', to: '/tools/convert', icon: RefreshCw },
     { title: 'File Converter', to: '/tools/file-converter', icon: FileType },
+    { title: 'Doc Scanner', to: '/tools/scanner', icon: ScanLine },
     { title: 'Utilities Suite', to: '/tools/utilities', icon: Sliders },
     { title: 'Projects', to: '/projects', icon: FolderKanban },
     { title: 'Favorites', to: '/favorites', icon: Star },

@@ -31,6 +31,7 @@ import { OcrPage } from '@/features/ocr/OcrPage';
 import { GifStudioPage } from '@/features/gif-studio/GifStudioPage';
 import { DateConverterPage } from '@/features/date-converter/DateConverterPage';
 import { FileConverterPage } from '@/features/file-converter/FileConverterPage';
+import { DocumentScannerPage } from '@/features/document-scanner/DocumentScannerPage';
 
 export const router = createBrowserRouter([
   {
@@ -71,6 +72,8 @@ export const router = createBrowserRouter([
       { path: 'pixel-ascii', element: <PixelAsciiPage /> },
       { path: 'tools/ocr', element: <OcrPage /> },
       { path: 'ocr', element: <OcrPage /> },
+      { path: 'tools/scanner', element: <DocumentScannerPage /> },
+      { path: 'scanner', element: <DocumentScannerPage /> },
       { path: 'tools/gif-studio', element: <GifStudioPage /> },
       { path: 'gif-studio', element: <GifStudioPage /> },
       { path: 'tools/date-converter', element: <DateConverterPage /> },

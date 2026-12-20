@@ -34,6 +34,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/pixel-ascii': 'Pixel & ASCII Studio - Imago Studio',
   '/tools/ocr': 'OCR Text Scanner - Imago Studio',
   '/ocr': 'OCR Text Scanner - Imago Studio',
+  '/tools/scanner': 'Smart Document Scanner - Imago Studio',
+  '/scanner': 'Smart Document Scanner - Imago Studio',
   '/tools/gif-studio': 'GIF Studio - Imago Studio',
   '/gif-studio': 'GIF Studio - Imago Studio',
   '/tools/date-converter': 'BS ↔ AD Date Converter - Imago Studio',
